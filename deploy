@@ -282,6 +282,8 @@ if [[ $SPACKLOT_ROOT != $spack_clone_path ]]; then
 
     if [[ -n $SPACKLOT_SPACK_PYDIR ]]; then
         sed -i "/^env_args=/a SPACKLOT_SPACK_PYDIR=$SPACKLOT_SPACK_PYDIR" $spack_clone_path/bin/clean_bash
+        # sed -i on Lustre (seen on Derecho) can leave the rewritten file 0600
+        chmod 755 $spack_clone_path/bin/clean_bash
     fi
 
     # Add custom cluster source files if found
@@ -437,6 +439,7 @@ if [[ -n $tmp_file_path ]]; then
 fi
 
 sed -i "s|^\(SPACKLOT_MAIN=\)$|\1$SPACKLOT_ENV_BUILD/main.cfg|" $spack_clone_path/bin/clean_bash
+chmod 755 $spack_clone_path/bin/clean_bash  # sed -i on Lustre can leave it 0600
 
 # Override the normal version if set at the command-line
 if [[ -n $custom_version ]]; then
