@@ -509,7 +509,20 @@ if [[ ! $skip_steps =~ " "(mirrors|all)" "  ]]; then
         mirror_type=posix
         mirror_flags=
 
-        if [[ -n $mirror ]]; then
+        if [[ $mirror == s3://* ]]; then
+            # S3 caches are only written by production deploys; the profile in
+            # SPACKLOT_MIRROR_PROFILE selects the endpoint and credentials
+            if [[ $SPACKLOT_DEPLOYMENT_TYPE == production ]]; then
+                tsecho "Adding S3 mirror ${GCOL}${mirror}$DCOL"
+
+                # Source-only until populate_build_cache sets binary mode on first push
+                if [[ -n $SPACKLOT_MIRROR_PROFILE ]]; then
+                    spack mirror add --type source --s3-profile "$SPACKLOT_MIRROR_PROFILE" "hpc_mirror_${mtype,,}" "$mirror"
+                else
+                    spack mirror add --type source "hpc_mirror_${mtype,,}" "$mirror"
+                fi
+            fi
+        elif [[ -n $mirror ]]; then
             if [[ ! -d $mirror ]]; then
                 if [[ $(sed 's/production/GLOBAL/;s/testing/LOCAL/' <<< $SPACKLOT_DEPLOYMENT_TYPE) == $mtype ]]; then
                     spack mirror create -d $mirror -a --private
