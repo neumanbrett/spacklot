@@ -2,12 +2,15 @@
 #
 #   This script allows you to easily switch to this software stack's
 #   build (default) or public modules
+#
+#   On errors, jump to spacklot_end (bottom) rather than exit: this file is sourced, so exit
+#   would close the user's shell
 
 set sourced = ($_)
 
 if ("$sourced" == "") then
     echo "Error: I need to be sourced, not executed" > /dev/stderr
-    exit 1
+    goto spacklot_end
 endif
 
 # Perform script setup
@@ -25,7 +28,7 @@ if ( $?SPACKLOT_DEFAULT_MODULES ) then
         if ( $HPC_SYSTEM != $SPACKLOT_CLUSTER ) then
             echo "Error: Module stack ($SPACKLOT_CLUSTER) does not match identified host ($HPC_SYSTEM)." > /dev/stderr
             echo "       No changes will be made.\n" > /dev/stderr
-            exit 1
+            goto spacklot_end
         endif
     else
         echo "Warning: System is not known (HPC_SYSTEM not set). Cannot verify stack compatibility." > /dev/stderr
@@ -54,7 +57,7 @@ if ( $?SPACKLOT_DEFAULT_MODULES ) then
 
             unsetenv MODULEPATH MODULEPATH_ROOT
         else
-            exit 1
+            goto spacklot_end
         endif
 
         # Now we use the new modules
@@ -62,7 +65,7 @@ if ( $?SPACKLOT_DEFAULT_MODULES ) then
         echo " -> $MODULEPATH_ROOT\n"
     else
         echo "Error: localinit.csh does not exist. No changes will be made.\n" > /dev/stderr
-        exit 1
+        goto spacklot_end
     endif
 
     # Define alias to return to default
@@ -82,7 +85,7 @@ else
     if ( ! $?LMOD_ROOT ) then
         echo "Error: Module stack ($SPACKLOT_CLUSTER) requires existing Lmod. None found in environment." > /dev/stderr
         echo "       No changes will be made.\n" > /dev/stderr
-        exit 1
+        goto spacklot_end
     endif
 
     if ( `alias reset_modules` == "" ) then
@@ -106,3 +109,5 @@ else
         unalias reset_modules
     endif
 endif
+
+spacklot_end:
