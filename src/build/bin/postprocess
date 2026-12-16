@@ -146,6 +146,18 @@ else
             fi
         fi
     done
+
+    # Units edit module files in place (sed -i), which on some filesystems (e.g., Lustre) leaves
+    # them mode 0600; make what they write readable by all users again
+    # (guarded so an empty MOD_ROOT or version can't widen the walk to / or every version)
+    if [[ -n $MOD_ROOT ]] && [[ -n $SPACKLOT_CLUSTER_VERSION ]]; then
+        for mod_dir in "$MOD_DEPLOYMENT" "$MOD_ROOT/environment" "$MOD_ROOT/crayenv"; do
+            if [[ -d $mod_dir ]]; then
+                find "$mod_dir" \( \( -type f ! -perm -o=r \) -o \( -type d ! -perm -o=rx \) \) \
+                    -exec chmod a+rX {} + |& tee -a "$log_file"
+            fi
+        done
+    fi
 fi
 
 # Clean colors from log file
